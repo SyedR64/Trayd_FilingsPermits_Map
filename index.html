@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NYC DOB NOW Build: Pipeline Intelligence | Trayd</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #0f1e2e;
+    --slate:   #1a2d42;
+    --mid:     #2d3f55;
+    --border:  #334155;
+    --muted:   #4a6080;
+    --text:    #e2e8f0;
+    --dim:     #94a3b8;
+    --gold:    #e8a020;
+    --gold-lt: #f5bc50;
+    --green:   #34d399;
+    --red:     #f87171;
+    --white:   #ffffff;
+    --row-alt: rgba(45,63,85,0.45);
+  }
+
+  body {
+    background: var(--navy);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-width: 1100px;
+  }
+
+  /* ── PAGE WRAPPER ─────────────────────────────────── */
+  .page { max-width: 1360px; margin: 0 auto; padding: 0 32px 64px; }
+
+  /* ── HEADER ───────────────────────────────────────── */
+  .site-header {
+    background: linear-gradient(135deg, #0a1520 0%, #1a2d42 60%, #0f1e2e 100%);
+    border-bottom: 2px solid var(--gold);
+    padding: 0 32px;
+  }
+  .header-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 36px 0 28px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 32px;
+  }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .brand-mark {
+    width: 36px; height: 36px;
+    background: var(--gold);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 16px; color: #0a1520; letter-spacing: -0.5px;
+    flex-shrink: 0;
+  }
+  .brand-name {
+    font-size: 12px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--gold);
+  }
+  .page-title {
+    font-size: 28px; font-weight: 800; color: var(--white);
+    letter-spacing: -0.5px; line-height: 1.2; margin-bottom: 6px;
+  }
+  .page-subtitle {
+    font-size: 14px; color: var(--dim); font-weight: 400;
+  }
+  .page-subtitle span { color: var(--gold-lt); font-weight: 500; }
+  .header-framing {
+    font-size: 13px; color: var(--dim); margin-top: 12px;
+    max-width: 560px; line-height: 1.7;
+    border-left: 3px solid var(--gold);
+    padding-left: 14px;
+  }
+  .header-framing strong { color: var(--text); }
+
+  /* KPI cards */
+  .kpi-row {
+    display: flex; gap: 16px; flex-shrink: 0; align-self: flex-end;
+    padding-bottom: 4px;
+  }
+  .kpi-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 24px;
+    text-align: center;
+    min-width: 160px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+  .kpi-card.filings::before { background: var(--gold); }
+  .kpi-card.permits::before { background: var(--green); }
+  .kpi-num {
+    font-size: 30px; font-weight: 800; color: var(--white);
+    line-height: 1; letter-spacing: -1px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .kpi-card.filings .kpi-num { color: var(--gold-lt); }
+  .kpi-card.permits .kpi-num { color: var(--green); }
+  .kpi-label {
+    font-size: 11px; font-weight: 600; color: var(--dim);
+    text-transform: uppercase; letter-spacing: 1px;
+    margin-top: 6px;
+  }
+
+  /* ── SECTION SHELL ────────────────────────────────── */
+  .section { margin-top: 40px; }
+  .section-header {
+    display: flex; align-items: baseline; gap: 14px;
+    margin-bottom: 18px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 500;
+    color: var(--gold); letter-spacing: 1px;
+  }
+  .section-title {
+    font-size: 18px; font-weight: 700; color: var(--white);
+  }
+  .section-badge {
+    margin-left: auto;
+    background: rgba(232,160,32,0.15);
+    border: 1px solid rgba(232,160,32,0.3);
+    color: var(--gold-lt);
+    font-size: 11px; font-weight: 600;
+    padding: 3px 10px; border-radius: 99px;
+  }
+  .section-note {
+    font-size: 12px; color: var(--dim);
+    background: rgba(45,63,85,0.5);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    line-height: 1.7;
+  }
+  .section-note strong { color: var(--text); }
+
+  /* ── TABLES ───────────────────────────────────────── */
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+  table {
+    width: 100%; border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead th {
+    background: var(--slate);
+    color: var(--dim);
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px;
+    padding: 12px 16px; text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+  }
+  thead th.right { text-align: right; }
+  tbody tr { border-bottom: 1px solid rgba(51,65,85,0.5); transition: background 0.15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:nth-child(even) { background: var(--row-alt); }
+  tbody tr:hover { background: rgba(232,160,32,0.06); }
+  td {
+    padding: 11px 16px; color: var(--text);
+    vertical-align: middle;
+  }
+  td.right { text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  td.center { text-align: center; }
+
+  .rank-cell {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px; font-weight: 700;
+    color: rgba(148,163,184,0.35);
+    width: 44px; text-align: center;
+    padding-right: 4px;
+  }
+  .rank-cell.top3 { color: var(--gold); font-size: 20px; }
+
+  .entity-name { font-weight: 600; color: var(--white); font-size: 13px; }
+  .entity-meta { font-size: 11px; color: var(--dim); margin-top: 1px; }
+
+  .count-bar-wrap { display: flex; align-items: center; gap: 10px; }
+  .count-bar {
+    height: 6px; border-radius: 3px;
+    background: var(--gold);
+    flex-shrink: 0;
+  }
+  .count-bar.green { background: var(--green); }
+  .count-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; font-weight: 600;
+    color: var(--text); white-space: nowrap;
+  }
+
+  .boro-chip {
+    display: inline-block;
+    padding: 2px 8px; border-radius: 4px;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 0.5px; text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .boro-MANHATTAN    { background: rgba(139,92,246,0.2); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.3); }
+  .boro-BROOKLYN     { background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
+  .boro-QUEENS       { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+  .boro-BRONX        { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.3); }
+  .boro-STATEN-ISLAND{ background: rgba(248,113,113,0.2); color: #fca5a5; border: 1px solid rgba(248,113,113,0.3); }
+
+  .title-chip {
+    display: inline-block;
+    padding: 2px 7px; border-radius: 4px;
+    font-size: 10px; font-weight: 700;
+    background: rgba(232,160,32,0.15); color: var(--gold-lt);
+    border: 1px solid rgba(232,160,32,0.3);
+    margin-left: 6px;
+  }
+
+  /* ── TWO-COL LAYOUT ───────────────────────────────── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .col-card {
+    background: var(--slate);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .col-card-head {
+    padding: 14px 18px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .col-card-head-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--gold); flex-shrink: 0;
+  }
+  .col-card-head-dot.green { background: var(--green); }
+  .col-card-title {
+    font-size: 13px; font-weight: 700; color: var(--white);
+  }
+  .col-card-sub { font-size: 11px; color: var(--dim); margin-top: 1px; }
+  .col-card-body { padding: 0; }
+
+  /* borough bars */
+  .boro-row {
+    display: flex; align-items: center;
+    padding: 10px 18px;
+    border-bottom: 1px solid rgba(51,65,85,0.4);
+    gap: 12px;
+  }
+  .boro-row:last-child { border-bottom: none; }
+  .boro-row:hover { background: rgba(232,160,32,0.05); }
+  .boro-name {
+    font-size: 12px; font-weight: 600; color: var(--text);
+    width: 110px; flex-shrink: 0;
+  }
+  .boro-bar-track {
+    flex: 1; height: 8px; background: rgba(255,255,255,0.07);
+    border-radius: 4px; overflow: hidden;
+  }
+  .boro-bar-fill {
+    height: 100%; border-radius: 4px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-lt));
+  }
+  .boro-bar-fill.green {
+    background: linear-gradient(90deg, #059669, var(--green));
+  }
+  .boro-pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; font-weight: 600;
+    color: var(--dim); width: 42px; text-align: right; flex-shrink: 0;
+  }
+  .boro-cnt {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--muted);
+    width: 72px; text-align: right; flex-shrink: 0;
+  }
+
+  /* work type bars */
+  .wt-row {
+    display: flex; align-items: center;
+    padding: 9px 18px;
+    border-bottom: 1px solid rgba(51,65,85,0.4);
+    gap: 12px;
+  }
+  .wt-row:last-child { border-bottom: none; }
+  .wt-row:hover { background: rgba(232,160,32,0.05); }
+  .wt-name {
+    font-size: 12px; color: var(--text);
+    width: 220px; flex-shrink: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .wt-bar-track {
+    flex: 1; height: 6px; background: rgba(255,255,255,0.07);
+    border-radius: 3px; overflow: hidden;
+  }
+  .wt-bar-fill {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-lt));
+  }
+  .wt-bar-fill.green {
+    background: linear-gradient(90deg, #059669, var(--green));
+  }
+  .wt-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--dim);
+    width: 68px; text-align: right; flex-shrink: 0;
+  }
+
+  /* ── OVERLAP SECTION ──────────────────────────────── */
+  .overlap-none {
+    background: var(--slate);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 28px;
+    text-align: center;
+  }
+  .overlap-none-icon {
+    font-size: 36px; margin-bottom: 12px; opacity: 0.5;
+  }
+  .overlap-none-title {
+    font-size: 16px; font-weight: 700; color: var(--text);
+    margin-bottom: 8px;
+  }
+  .overlap-none-body {
+    font-size: 13px; color: var(--dim); max-width: 600px; margin: 0 auto;
+    line-height: 1.7;
+  }
+  .overlap-none-body strong { color: var(--text); }
+
+  /* ── TRAYD NOTE ───────────────────────────────────── */
+  .trayd-note {
+    background: linear-gradient(135deg, #0f1e2e 0%, #1a2d42 100%);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-top: 40px;
+  }
+  .trayd-note-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px;
+  }
+  .trayd-note-logo {
+    background: var(--gold);
+    color: #0a1520;
+    font-weight: 800; font-size: 13px;
+    padding: 5px 12px; border-radius: 6px;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .trayd-note-title {
+    font-size: 15px; font-weight: 700; color: var(--white);
+  }
+  .trayd-bullets { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .trayd-bullets li {
+    display: flex; align-items: flex-start; gap: 12px;
+    font-size: 13px; color: var(--text); line-height: 1.7;
+  }
+  .trayd-bullets li::before {
+    content: '';
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--gold); flex-shrink: 0; margin-top: 8px;
+  }
+  .trayd-bullets li strong { color: var(--gold-lt); }
+
+  /* ── FOOTER ───────────────────────────────────────── */
+  .page-footer {
+    text-align: center;
+    padding: 24px 0 8px;
+    font-size: 11px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+
+  /* ── CAVEAT BOX ───────────────────────────────────── */
+  .caveat-box {
+    background: rgba(248,113,113,0.07);
+    border: 1px solid rgba(248,113,113,0.25);
+    border-left: 3px solid #f87171;
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    font-size: 12px; color: #fca5a5;
+    line-height: 1.7;
+  }
+  .caveat-box strong { color: #fecaca; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="site-header">
+  <div class="header-inner">
+    <div>
+      <div class="header-brand">
+        <div class="brand-mark">T</div>
+        <div class="brand-name">Trayd Intelligence</div>
+      </div>
+      <div class="page-title">NYC DOB NOW Build: Pipeline Intelligence</div>
+      <div class="page-subtitle">Job Application Filings vs. Approved Permits &nbsp;–&nbsp; <span>April 2026</span></div>
+      <div class="header-framing">
+        <strong>Filings</strong> show who enters the construction pipeline. <strong>Approved Permits</strong> show who clears the gate and begins work. Together, they map the full arc of NYC building activity - from design-phase submission to active permit execution.
+      </div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-card filings">
+        <div class="kpi-num">884,875</div>
+        <div class="kpi-label">Job Application Filings</div>
+      </div>
+      <div class="kpi-card permits">
+        <div class="kpi-num">917,359</div>
+        <div class="kpi-label">Approved Permits</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- SECTION 2: TOP FILERS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">01</div>
+      <div class="section-title">Top Filers – Job Application Filings</div>
+      <div class="section-badge">Top 20 of 100 analyzed</div>
+    </div>
+
+    <div class="caveat-box">
+      <strong>Entity field note:</strong> The filings dataset tracks the "Applicant of Record" – the licensed professional (PE or RA) who submits the application. Over 98% of applicants are Professional Engineers (PE) or Registered Architects (RA). This ranking surfaces the most active design professionals, <strong>not construction contractors</strong>. No company name is available for the filing applicant in this dataset.
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:52px">Rank</th>
+            <th>Applicant of Record</th>
+            <th>License</th>
+            <th class="right">Filing Count</th>
+            <th>Primary Borough</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="rank-cell top3">1</td>
+            <td><div class="entity-name">Eric Foster</div><div class="entity-meta">PE – Professional Engineer</div></td>
+            <td><span class="title-chip">PE</span></td>
+            <td class="right">
+              <div class="count-bar-wrap" style="justify-content:flex-end">
+                <div class="count-bar" style="width:120px"></div>
+                <div class="count-num">11,888</div>
+              </div>
+            </td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+          </tr>
+          <tr>
+            <td class="rank-cell top3">2</td>
+            <td><div class="entity-name">Paul Perdek</div><div class="entity-meta">PE – Professional Engineer</div></td>
+            <td><span class="title-chip">PE</span></td>
+            <td class="right">
+              <div class="count-bar-wrap" style="justify-content:flex-end">
+                <div class="count-bar" style="width:106px"></div>
+                <div class="count-num">10,487</div>
+              </div>
+            </td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+          </tr>
+          <tr>
+            <td class="rank-cell top3">3</td>
+            <td><div class="entity-name">Sunil Saigal</div><div class="entity-meta">PE – Professional Engineer</div></td>
+            <td><span class="title-chip">PE</span></td>
+            <td class="right">
+              <div class="count-bar-wrap" style="justify-content:flex-end">
+                <div class="count-bar" style="width:79px"></div>
+                <div class="count-num">7,828</div>
+              </div>
+            </td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+          </tr>
+          <tr>
+            <td class="rank-cell">4</td>
+            <td><div class="entity-name">Joel Phagoo</div><div class="entity-meta">PE – Professional Engineer</div></td>
+            <td><span class="title-chip">PE</span></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar" style="width:61px"></div><div class="count-num">5,988</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+          </tr>
+          <tr>
+            <td class="rank-cell">5</td>
+            <td><div class="entity-name">Leon Skvirsky</div><div class="entity-meta">PE – Professional Engineer</div></td>
+            <td><span class="title-chip">PE</span></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar" style="width:58px"></div><div class="count-num">5,782</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+          </tr>
+          <tr>
+            <td class="rank-cell">6</td>
+            <td><div class="entity-name">Michael Gerazounis</div><div class="entity-meta">PE – Professional Engineer</div></td>
+            <td><span class="title-chip">PE</span></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar" style="width:57px"></div><div class="count-num">5,698</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+          </tr>
+          <tr>
+            <td class="rank-cell">7</td>
+            <td><div class="entity-name">Tom Petersen</div><div class="entity-meta">RA – Registered Architect</div></td>
+            <td><span class="title-chip">RA</span></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar" style="width:56px"></div><div class="count-num">5,555</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+          </tr>
+          <tr>
+            <td class="rank-cell">8</td>
+            <td><div class="entity-name">Karol Zdancewicz</div><div class="entity-meta">PE – Professional Engineer</div></td>
+            <td><span class="title-chip">PE</span></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar" style="width:55px"></div><div class="count-num">5,421</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+          </tr>
+          <tr>
+            <td class="rank-cell">9</td>
+            <td><div class="entity-name">Brian T. O'Connor</div><div class="entity-meta">RA – Registered Architect</div></td>
+            <td><span class="title-chip">RA</span></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar" style="width:53px"></div><div class="count-num">5,208</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+          </tr>
+          <tr>
+            <td class="rank-cell">10</td>
+            <td><div class="entity-name">Louis Arena</div><div class="entity-meta">PE – Professional Engineer</div></td>
+            <td><span class="title-chip">PE</span></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar" style="width:52px"></div><div class="count-num">5,144</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+          </tr>
+          <tr>
+            <td class="rank-cell">11</td>
+            <td><div class="entity-name">Rafi Hamid</div><div class="entity-meta">PE – Professional Engineer</div></td>
+            <td><span class="title-chip">PE</span></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar" style="width:46px"></div><div class="count-num">4,569</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+          </tr>
+          <tr>
+            <td class="rank-cell">12</td>
+            <td><div class="entity-name">Md Tohfaz Uddin</div><div class="entity-meta">PE – Professional Engineer</div></td>
+            <td><span class="title-chip">PE</span></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar" style="width:45px"></div><div class="count-num">4,438</div></div></td>
+            <td><span class="boro-chip boro-BROOKLYN">Brooklyn</span></td>
+          </tr>
+          <tr>
+            <td class="rank-cell">13</td>
+            <td><div class="entity-name">Xiaohong Zhao</div><div class="entity-meta">PE – Professional Engineer</div></td>
+            <td><span class="title-chip">PE</span></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar" style="width:45px"></div><div class="count-num">4,416</div></div></td>
+            <td><span class="boro-chip boro-QUEENS">Queens</span></td>
+          </tr>
+          <tr>
+            <td class="rank-cell">14</td>
+            <td><div class="entity-name">Naresh Mahangu</div><div class="entity-meta">PE – Professional Engineer</div></td>
+            <td><span class="title-chip">PE</span></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar" style="width:44px"></div><div class="count-num">4,359</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+          </tr>
+          <tr>
+            <td class="rank-cell">15</td>
+            <td><div class="entity-name">Farhad Bassiri-Tehrani</div><div class="entity-meta">PE – Professional Engineer</div></td>
+            <td><span class="title-chip">PE</span></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar" style="width:42px"></div><div class="count-num">4,176</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+          </tr>
+          <tr>
+            <td class="rank-cell">16</td>
+            <td><div class="entity-name">Marc Feldman</div><div class="entity-meta">PE – Professional Engineer</div></td>
+            <td><span class="title-chip">PE</span></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar" style="width:40px"></div><div class="count-num">3,985</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+          </tr>
+          <tr>
+            <td class="rank-cell">17</td>
+            <td><div class="entity-name">Mina Makar</div><div class="entity-meta">PE – Professional Engineer</div></td>
+            <td><span class="title-chip">PE</span></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar" style="width:40px"></div><div class="count-num">3,938</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+          </tr>
+          <tr>
+            <td class="rank-cell">18</td>
+            <td><div class="entity-name">Mohamed Mahmoud</div><div class="entity-meta">PE – Professional Engineer</div></td>
+            <td><span class="title-chip">PE</span></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar" style="width:39px"></div><div class="count-num">3,869</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+          </tr>
+          <tr>
+            <td class="rank-cell">19</td>
+            <td><div class="entity-name">Thomas Turrisi</div><div class="entity-meta">PE – Professional Engineer</div></td>
+            <td><span class="title-chip">PE</span></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar" style="width:38px"></div><div class="count-num">3,780</div></div></td>
+            <td><span class="boro-chip boro-BROOKLYN">Brooklyn</span></td>
+          </tr>
+          <tr>
+            <td class="rank-cell">20</td>
+            <td><div class="entity-name">Walid Abdulla</div><div class="entity-meta">PE – Professional Engineer</div></td>
+            <td><span class="title-chip">PE</span></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar" style="width:38px"></div><div class="count-num">3,765</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+
+  <!-- SECTION 3: TOP PERMIT CONTRACTORS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">02</div>
+      <div class="section-title">Top Approved Permit Contractors</div>
+      <div class="section-badge">Top 20 of 100 analyzed</div>
+    </div>
+
+    <div class="section-note">
+      Permit applicant business names represent the licensed contractor who pulled each specific work permit. High counts reflect high permit volume – scaffolding and sidewalk shed companies rank highest due to the short-duration, frequently-renewed nature of those permits. Filter to General Construction, Structural, or Plumbing for a cleaner GC/trade contractor view.
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:52px">Rank</th>
+            <th>Contractor Business Name</th>
+            <th class="right">Permit Count</th>
+            <th>Primary Borough</th>
+            <th>Top Work Type</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="rank-cell top3">1</td>
+            <td><div class="entity-name">Spring Scaffolding LLC</div></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar green" style="width:120px"></div><div class="count-num">7,521</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+            <td style="font-size:12px;color:var(--dim)">Sidewalk Shed</td>
+          </tr>
+          <tr>
+            <td class="rank-cell top3">2</td>
+            <td><div class="entity-name">Platinum Services NY LLC</div></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar green" style="width:107px"></div><div class="count-num">6,726</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+            <td style="font-size:12px;color:var(--dim)">Sidewalk Shed</td>
+          </tr>
+          <tr>
+            <td class="rank-cell top3">3</td>
+            <td><div class="entity-name">Core Scaffold Systems Inc</div></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar green" style="width:95px"></div><div class="count-num">5,966</div></div></td>
+            <td><span class="boro-chip boro-BROOKLYN">Brooklyn</span></td>
+            <td style="font-size:12px;color:var(--dim)">Sidewalk Shed</td>
+          </tr>
+          <tr>
+            <td class="rank-cell">4</td>
+            <td><div class="entity-name">Andamio Scaffolding LLC</div></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar green" style="width:81px"></div><div class="count-num">5,094</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+            <td style="font-size:12px;color:var(--dim)">Sidewalk Shed</td>
+          </tr>
+          <tr>
+            <td class="rank-cell">5</td>
+            <td><div class="entity-name">Arsenal Scaffold Inc</div></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar green" style="width:67px"></div><div class="count-num">4,212</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+            <td style="font-size:12px;color:var(--dim)">Sidewalk Shed</td>
+          </tr>
+          <tr>
+            <td class="rank-cell">6</td>
+            <td><div class="entity-name">Phoenix Sutton Str Inc</div></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar green" style="width:67px"></div><div class="count-num">4,209</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+            <td style="font-size:12px;color:var(--dim)">Sidewalk Shed</td>
+          </tr>
+          <tr>
+            <td class="rank-cell">7</td>
+            <td><div class="entity-name">Everest Scaffolding Inc</div></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar green" style="width:65px"></div><div class="count-num">4,056</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+            <td style="font-size:12px;color:var(--dim)">Sidewalk Shed</td>
+          </tr>
+          <tr>
+            <td class="rank-cell">8</td>
+            <td><div class="entity-name">Roma Scaffolding Inc</div></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar green" style="width:63px"></div><div class="count-num">3,945</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+            <td style="font-size:12px;color:var(--dim)">Sidewalk Shed</td>
+          </tr>
+          <tr>
+            <td class="rank-cell">9</td>
+            <td><div class="entity-name">Safway Atlantic LLC</div></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar green" style="width:60px"></div><div class="count-num">3,747</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+            <td style="font-size:12px;color:var(--dim)">Supported Scaffold</td>
+          </tr>
+          <tr>
+            <td class="rank-cell">10</td>
+            <td><div class="entity-name">Rock Group NY Corp</div></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar green" style="width:57px"></div><div class="count-num">3,588</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+            <td style="font-size:12px;color:var(--dim)">Sidewalk Shed</td>
+          </tr>
+          <tr>
+            <td class="rank-cell">11</td>
+            <td><div class="entity-name">Sirina Fire Prot Corp</div><div class="entity-meta">Fire Protection / Sprinklers</div></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar green" style="width:55px"></div><div class="count-num">3,456</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+            <td style="font-size:12px;color:var(--dim)">Sprinklers</td>
+          </tr>
+          <tr>
+            <td class="rank-cell">12</td>
+            <td><div class="entity-name">Sunrun Installation Svc</div><div class="entity-meta">Solar Installation</div></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar green" style="width:52px"></div><div class="count-num">3,292</div></div></td>
+            <td><span class="boro-chip boro-BROOKLYN">Brooklyn</span></td>
+            <td style="font-size:12px;color:var(--dim)">Solar</td>
+          </tr>
+          <tr>
+            <td class="rank-cell">13</td>
+            <td><div class="entity-name">Momentum Solar</div><div class="entity-meta">Solar Installation</div></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar green" style="width:52px"></div><div class="count-num">3,265</div></div></td>
+            <td><span class="boro-chip boro-BROOKLYN">Brooklyn</span></td>
+            <td style="font-size:12px;color:var(--dim)">Solar</td>
+          </tr>
+          <tr>
+            <td class="rank-cell">14</td>
+            <td><div class="entity-name">Kings Group NY Corp</div></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar green" style="width:52px"></div><div class="count-num">3,238</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+            <td style="font-size:12px;color:var(--dim)">Sidewalk Shed</td>
+          </tr>
+          <tr>
+            <td class="rank-cell">15</td>
+            <td><div class="entity-name">Reliable Enterprises Inc</div></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar green" style="width:49px"></div><div class="count-num">3,089</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+            <td style="font-size:12px;color:var(--dim)">Sidewalk Shed</td>
+          </tr>
+          <tr>
+            <td class="rank-cell">16</td>
+            <td><div class="entity-name">J &amp; G Construction Svcs</div></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar green" style="width:46px"></div><div class="count-num">2,875</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+            <td style="font-size:12px;color:var(--dim)">Sidewalk Shed</td>
+          </tr>
+          <tr>
+            <td class="rank-cell">17</td>
+            <td><div class="entity-name">MNK Enterprises LLC</div></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar green" style="width:46px"></div><div class="count-num">2,863</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+            <td style="font-size:12px;color:var(--dim)">Sidewalk Shed</td>
+          </tr>
+          <tr>
+            <td class="rank-cell">18</td>
+            <td><div class="entity-name">High Quality Construction</div></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar green" style="width:45px"></div><div class="count-num">2,833</div></div></td>
+            <td><span class="boro-chip boro-BROOKLYN">Brooklyn</span></td>
+            <td style="font-size:12px;color:var(--dim)">General Construction</td>
+          </tr>
+          <tr>
+            <td class="rank-cell">19</td>
+            <td><div class="entity-name">Structure Tone LLC</div><div class="entity-meta">General Contractor</div></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar green" style="width:45px"></div><div class="count-num">2,830</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+            <td style="font-size:12px;color:var(--dim)">General Construction</td>
+          </tr>
+          <tr>
+            <td class="rank-cell">20</td>
+            <td><div class="entity-name">Par Plumbing Co Inc</div><div class="entity-meta">Plumbing Contractor</div></td>
+            <td class="right"><div class="count-bar-wrap" style="justify-content:flex-end"><div class="count-bar green" style="width:43px"></div><div class="count-num">2,733</div></div></td>
+            <td><span class="boro-chip boro-MANHATTAN">Manhattan</span></td>
+            <td style="font-size:12px;color:var(--dim)">Plumbing</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+
+  <!-- SECTION 4: CROSS-DATASET OVERLAP -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">03</div>
+      <div class="section-title">Cross-Dataset Overlap Analysis</div>
+    </div>
+
+    <div class="overlap-none">
+      <div class="overlap-none-icon">&#9680;</div>
+      <div class="overlap-none-title">0 Exact Name Matches Between Top 100 Lists</div>
+      <div class="overlap-none-body">
+        This result is <strong>expected and structurally correct</strong>, not a data quality issue.<br><br>
+        The filings dataset tracks <strong>individual licensed professionals</strong> (PEs and RAs) by personal name. The permits dataset tracks <strong>contractor business entities</strong> by company name. These are different actors in the construction workflow – the engineer or architect who files a job application is rarely the same entity as the contractor who later pulls work permits for that job.<br><br>
+        A meaningful cross-dataset entity linkage requires joining both datasets on <strong>Job Filing Number</strong>, which is present in both sources, then analyzing which contractors appear on permits tied to filings by specific professionals. That analysis is a natural next step for deeper pipeline intelligence.
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SECTION 5: BOROUGH BREAKDOWN -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">04</div>
+      <div class="section-title">Borough Activity – Filings vs. Permits</div>
+    </div>
+
+    <div class="two-col">
+      <div class="col-card">
+        <div class="col-card-head">
+          <div class="col-card-head-dot"></div>
+          <div>
+            <div class="col-card-title">Job Application Filings by Borough</div>
+            <div class="col-card-sub">884,875 total filings</div>
+          </div>
+        </div>
+        <div class="col-card-body">
+          <div class="boro-row">
+            <div class="boro-name">Manhattan</div>
+            <div class="boro-bar-track"><div class="boro-bar-fill" style="width:38.5%"></div></div>
+            <div class="boro-pct">38.5%</div>
+            <div class="boro-cnt">340,689</div>
+          </div>
+          <div class="boro-row">
+            <div class="boro-name">Brooklyn</div>
+            <div class="boro-bar-track"><div class="boro-bar-fill" style="width:27.4%"></div></div>
+            <div class="boro-pct">27.4%</div>
+            <div class="boro-cnt">242,567</div>
+          </div>
+          <div class="boro-row">
+            <div class="boro-name">Queens</div>
+            <div class="boro-bar-track"><div class="boro-bar-fill" style="width:19.5%"></div></div>
+            <div class="boro-pct">19.5%</div>
+            <div class="boro-cnt">172,273</div>
+          </div>
+          <div class="boro-row">
+            <div class="boro-name">Bronx</div>
+            <div class="boro-bar-track"><div class="boro-bar-fill" style="width:9.6%"></div></div>
+            <div class="boro-pct">9.6%</div>
+            <div class="boro-cnt">85,279</div>
+          </div>
+          <div class="boro-row">
+            <div class="boro-name">Staten Island</div>
+            <div class="boro-bar-track"><div class="boro-bar-fill" style="width:5.0%"></div></div>
+            <div class="boro-pct">5.0%</div>
+            <div class="boro-cnt">44,067</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-card">
+        <div class="col-card-head">
+          <div class="col-card-head-dot green"></div>
+          <div>
+            <div class="col-card-title">Approved Permits by Borough</div>
+            <div class="col-card-sub">917,359 total permits</div>
+          </div>
+        </div>
+        <div class="col-card-body">
+          <div class="boro-row">
+            <div class="boro-name">Manhattan</div>
+            <div class="boro-bar-track"><div class="boro-bar-fill green" style="width:39.1%"></div></div>
+            <div class="boro-pct">39.1%</div>
+            <div class="boro-cnt">358,238</div>
+          </div>
+          <div class="boro-row">
+            <div class="boro-name">Brooklyn</div>
+            <div class="boro-bar-track"><div class="boro-bar-fill green" style="width:26.2%"></div></div>
+            <div class="boro-pct">26.2%</div>
+            <div class="boro-cnt">240,548</div>
+          </div>
+          <div class="boro-row">
+            <div class="boro-name">Queens</div>
+            <div class="boro-bar-track"><div class="boro-bar-fill green" style="width:19.4%"></div></div>
+            <div class="boro-pct">19.4%</div>
+            <div class="boro-cnt">178,369</div>
+          </div>
+          <div class="boro-row">
+            <div class="boro-name">Bronx</div>
+            <div class="boro-bar-track"><div class="boro-bar-fill green" style="width:9.6%"></div></div>
+            <div class="boro-pct">9.6%</div>
+            <div class="boro-cnt">88,271</div>
+          </div>
+          <div class="boro-row">
+            <div class="boro-name">Staten Island</div>
+            <div class="boro-bar-track"><div class="boro-bar-fill green" style="width:5.7%"></div></div>
+            <div class="boro-pct">5.7%</div>
+            <div class="boro-cnt">51,933</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SECTION 6: WORK TYPE / PERMIT TYPE BREAKDOWN -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">05</div>
+      <div class="section-title">Work Type Distribution – Filings vs. Permits</div>
+    </div>
+
+    <div class="two-col">
+      <div class="col-card">
+        <div class="col-card-head">
+          <div class="col-card-head-dot"></div>
+          <div>
+            <div class="col-card-title">Work Types Flagged in Filings</div>
+            <div class="col-card-sub">Boolean flags per filing record (multi-select)</div>
+          </div>
+        </div>
+        <div class="col-card-body">
+          <div class="wt-row">
+            <div class="wt-name">General Construction</div>
+            <div class="wt-bar-track"><div class="wt-bar-fill" style="width:100%"></div></div>
+            <div class="wt-count">226,395</div>
+          </div>
+          <div class="wt-row">
+            <div class="wt-name">Plumbing</div>
+            <div class="wt-bar-track"><div class="wt-bar-fill" style="width:89.8%"></div></div>
+            <div class="wt-count">203,234</div>
+          </div>
+          <div class="wt-row">
+            <div class="wt-name">Mechanical Systems</div>
+            <div class="wt-bar-track"><div class="wt-bar-fill" style="width:46.3%"></div></div>
+            <div class="wt-count">104,723</div>
+          </div>
+          <div class="wt-row">
+            <div class="wt-name">Sidewalk Shed</div>
+            <div class="wt-bar-track"><div class="wt-bar-fill" style="width:29.0%"></div></div>
+            <div class="wt-count">65,720</div>
+          </div>
+          <div class="wt-row">
+            <div class="wt-name">Structural</div>
+            <div class="wt-bar-track"><div class="wt-bar-fill" style="width:28.3%"></div></div>
+            <div class="wt-count">63,925</div>
+          </div>
+          <div class="wt-row">
+            <div class="wt-name">Sprinkler</div>
+            <div class="wt-bar-track"><div class="wt-bar-fill" style="width:24.8%"></div></div>
+            <div class="wt-count">56,197</div>
+          </div>
+          <div class="wt-row">
+            <div class="wt-name">Earth Work</div>
+            <div class="wt-bar-track"><div class="wt-bar-fill" style="width:13.8%"></div></div>
+            <div class="wt-count">31,295</div>
+          </div>
+          <div class="wt-row">
+            <div class="wt-name">Foundation</div>
+            <div class="wt-bar-track"><div class="wt-bar-fill" style="width:13.0%"></div></div>
+            <div class="wt-count">29,324</div>
+          </div>
+          <div class="wt-row">
+            <div class="wt-name">Protection Mechanical Methods</div>
+            <div class="wt-bar-track"><div class="wt-bar-fill" style="width:5.8%"></div></div>
+            <div class="wt-count">13,075</div>
+          </div>
+          <div class="wt-row">
+            <div class="wt-name">Temporary Place of Assembly</div>
+            <div class="wt-bar-track"><div class="wt-bar-fill" style="width:4.4%"></div></div>
+            <div class="wt-count">9,928</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-card">
+        <div class="col-card-head">
+          <div class="col-card-head-dot green"></div>
+          <div>
+            <div class="col-card-title">Work Types on Approved Permits</div>
+            <div class="col-card-sub">Permit count by work type (top 10)</div>
+          </div>
+        </div>
+        <div class="col-card-body">
+          <div class="wt-row">
+            <div class="wt-name">General Construction</div>
+            <div class="wt-bar-track"><div class="wt-bar-fill green" style="width:100%"></div></div>
+            <div class="wt-count">189,222</div>
+          </div>
+          <div class="wt-row">
+            <div class="wt-name">Plumbing</div>
+            <div class="wt-bar-track"><div class="wt-bar-fill green" style="width:75.8%"></div></div>
+            <div class="wt-count">143,387</div>
+          </div>
+          <div class="wt-row">
+            <div class="wt-name">Sidewalk Shed</div>
+            <div class="wt-bar-track"><div class="wt-bar-fill green" style="width:53.5%"></div></div>
+            <div class="wt-count">101,253</div>
+          </div>
+          <div class="wt-row">
+            <div class="wt-name">Mechanical Systems</div>
+            <div class="wt-bar-track"><div class="wt-bar-fill green" style="width:45.9%"></div></div>
+            <div class="wt-count">86,931</div>
+          </div>
+          <div class="wt-row">
+            <div class="wt-name">Construction Fence</div>
+            <div class="wt-bar-track"><div class="wt-bar-fill green" style="width:42.3%"></div></div>
+            <div class="wt-count">79,966</div>
+          </div>
+          <div class="wt-row">
+            <div class="wt-name">Structural</div>
+            <div class="wt-bar-track"><div class="wt-bar-fill green" style="width:28.9%"></div></div>
+            <div class="wt-count">54,751</div>
+          </div>
+          <div class="wt-row">
+            <div class="wt-name">Sprinklers</div>
+            <div class="wt-bar-track"><div class="wt-bar-fill green" style="width:28.3%"></div></div>
+            <div class="wt-count">53,589</div>
+          </div>
+          <div class="wt-row">
+            <div class="wt-name">Supported Scaffold</div>
+            <div class="wt-bar-track"><div class="wt-bar-fill green" style="width:27.1%"></div></div>
+            <div class="wt-count">51,313</div>
+          </div>
+          <div class="wt-row">
+            <div class="wt-name">Sign</div>
+            <div class="wt-bar-track"><div class="wt-bar-fill green" style="width:13.4%"></div></div>
+            <div class="wt-count">25,410</div>
+          </div>
+          <div class="wt-row">
+            <div class="wt-name">Foundation</div>
+            <div class="wt-bar-track"><div class="wt-bar-fill green" style="width:12.5%"></div></div>
+            <div class="wt-count">23,640</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SECTION 7: JOB TYPE BREAKDOWN (FILINGS) -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-num">06</div>
+      <div class="section-title">Filing Job Type Distribution</div>
+    </div>
+    <div class="col-card" style="max-width:700px">
+      <div class="col-card-head">
+        <div class="col-card-head-dot"></div>
+        <div>
+          <div class="col-card-title">Job Types – Application Filings</div>
+          <div class="col-card-sub">884,875 total filings</div>
+        </div>
+      </div>
+      <div class="col-card-body">
+        <div class="wt-row">
+          <div class="wt-name">Alteration</div>
+          <div class="wt-bar-track"><div class="wt-bar-fill" style="width:100%"></div></div>
+          <div class="wt-count" style="width:90px">754,975</div>
+        </div>
+        <div class="wt-row">
+          <div class="wt-name">New Building</div>
+          <div class="wt-bar-track"><div class="wt-bar-fill" style="width:6.4%"></div></div>
+          <div class="wt-count" style="width:90px">48,278</div>
+        </div>
+        <div class="wt-row">
+          <div class="wt-name">Alteration CO</div>
+          <div class="wt-bar-track"><div class="wt-bar-fill" style="width:5.9%"></div></div>
+          <div class="wt-count" style="width:90px">44,481</div>
+        </div>
+        <div class="wt-row">
+          <div class="wt-name">No Work</div>
+          <div class="wt-bar-track"><div class="wt-bar-fill" style="width:2.2%"></div></div>
+          <div class="wt-count" style="width:90px">16,611</div>
+        </div>
+        <div class="wt-row">
+          <div class="wt-name" style="width:260px">ALT-CO (New Building w/ Existing Elements)</div>
+          <div class="wt-bar-track"><div class="wt-bar-fill" style="width:1.9%"></div></div>
+          <div class="wt-count" style="width:90px">14,041</div>
+        </div>
+        <div class="wt-row">
+          <div class="wt-name">Full Demolition</div>
+          <div class="wt-bar-track"><div class="wt-bar-fill" style="width:0.9%"></div></div>
+          <div class="wt-count" style="width:90px">6,489</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- SECTION 8: TRAYD INTELLIGENCE NOTE -->
+  <div class="trayd-note">
+    <div class="trayd-note-header">
+      <div class="trayd-note-logo">Trayd</div>
+      <div class="trayd-note-title">Intelligence Note – GTM and Implementation Implications</div>
+    </div>
+    <ul class="trayd-bullets">
+      <li>
+        <strong>The permits dataset is Trayd's strongest contractor targeting layer.</strong> With 917K+ permit events tied to specific business names, this is a direct source for identifying active trade contractors by borough, work type, and permit volume. The top 100 contractors here – particularly the scaffolding and shed companies, fire protection firms, solar installers, and GCs – represent high-frequency, high-permit-velocity operators who are natural Trayd deployment targets.
+      </li>
+      <li>
+        <strong>The filings dataset opens a pipeline-timing play.</strong> Filings precede permits. A project that enters the DOB NOW system as an application filing may not reach the permit stage for weeks or months. By monitoring filing activity in near real-time, Trayd can identify projects entering the pipeline before permits are issued, enabling earlier outreach and stronger positioning at the contractor selection stage.
+      </li>
+      <li>
+        <strong>Borough concentration signals where to build density first.</strong> Manhattan accounts for 38-39% of both filings and permits, with Brooklyn adding another 26-27%. These two boroughs represent approximately 65% of all pipeline activity. A borough-focused rollout strategy that prioritizes Manhattan and Brooklyn, then expands to Queens and the Bronx, aligns with where active project density is highest.
+      </li>
+      <li>
+        <strong>Job Filing Number is the key to linking both datasets.</strong> Both the filings and permits datasets include Job Filing Number as a shared identifier. Joining them by this field enables a complete project lifecycle view: who filed the job, what work types were flagged, and which contractors later pulled work permits. This linked view is the foundation for Trayd's differentiated intelligence offering – connecting design-phase signals to execution-phase contractor relationships in a single workflow.
+      </li>
+    </ul>
+  </div>
+
+</div>
+
+<div class="page-footer">
+  Data as of April 3, 2026 &nbsp;|&nbsp; NYC Open Data – DOB NOW Build &nbsp;|&nbsp; Trayd Market Intelligence
+</div>
+
+</body>
+</html>
